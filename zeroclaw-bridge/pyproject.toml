@@ -1,0 +1,22 @@
+[project]
+name = "zeroclaw-bridge"
+version = "0.1.0"
+description = "OpenAI-compatible FastAPI bridge from Open WebUI to a local ZeroClaw gateway"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.136.3",
+    "httpx==0.28.1",
+    "uvicorn==0.48.0",
+]
+
+[dependency-groups]
+dev = [
+    "openai==3.71.0",
+    "pytest>=9.0.0,<10.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

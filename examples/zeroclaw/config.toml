@@ -1,0 +1,47 @@
+# Example ZeroClaw 0.9.x config for the bridge.
+# Copy to a runtime directory outside version control, for example:
+#   mkdir -p zeroclaw-home/.zeroclaw
+#   cp examples/zeroclaw/config.toml zeroclaw-home/.zeroclaw/config.toml
+#
+# Provider secret is supplied through the environment, not this file:
+#   ZEROCLAW_providers__models__opencode__go__api_key="$OPENCODE_API_KEY"
+
+schema_version = 4
+
+[providers.models.opencode.go]
+uri = "https://opencode.ai/inference/go/openai/v1"
+model = "deepseek-v4.1-flash"
+context_window = 1000000
+
+[agents.default]
+enabled = true
+model_provider = "opencode.go"
+summary_provider = "opencode.go"
+risk_profile = "default"
+runtime_profile = "default"
+
+[agents.default.a2a]
+published = true
+exposed_skills = []
+
+[risk_profiles.default]
+
+[runtime_profiles.default]
+
+[a2a.server]
+enabled = true
+public_base_url = "http://127.0.0.1:42617"
+
+[gateway]
+host = "127.0.0.1"
+port = 42617
+allow_public_bind = false
+require_pairing = false
+session_persistence = true
+request_timeout_secs = 300
+check_updates = false
+
+# All optional model-visible tools are enabled. Narrow this list for a more
+# restricted agent; see ZeroClaw's tool selection docs.
+[tools]
+optional = ["*"]

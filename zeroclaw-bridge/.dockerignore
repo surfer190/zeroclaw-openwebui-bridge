@@ -1,0 +1,11 @@
+# Runtime files excluded from the Docker build context.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+tests/
+README.md
+NOTES.md
+.env
+.env.*

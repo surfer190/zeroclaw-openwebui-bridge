@@ -1,0 +1,29 @@
+# Docker Compose example for a local ZeroClaw gateway on the host loopback.
+#
+# Uses host networking so the bridge can reach ZeroClaw at 127.0.0.1:42617
+# without publishing either service beyond localhost. The bridge itself binds
+# BRIDGE_HOST=127.0.0.1 below. Copy this file to docker-compose.yml, copy
+# .env.example to .env, and edit values as needed.
+#
+# On platforms where host networking is not available, remove network_mode,
+# set BRIDGE_HOST=0.0.0.0, and publish "127.0.0.1:8000:8000"; keep the
+# host-side 127.0.0.1 prefix and set BRIDGE_API_KEY.
+services:
+  zeroclaw-bridge:
+    build:
+      context: ./zeroclaw-bridge
+    image: zeroclaw-bridge:local
+    container_name: zeroclaw-bridge
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      ZEROCLAW_GATEWAY_URL: ${ZEROCLAW_GATEWAY_URL:-http://127.0.0.1:42617}
+      ZEROCLAW_AGENT_ALIASES: ${ZEROCLAW_AGENT_ALIASES:-default}
+      ZEROCLAW_GATEWAY_TOKEN: ${ZEROCLAW_GATEWAY_TOKEN:-}
+      ZEROCLAW_WEBHOOK_SECRET: ${ZEROCLAW_WEBHOOK_SECRET:-}
+      ZEROCLAW_TRANSPORT: ${ZEROCLAW_TRANSPORT:-auto}
+      ZEROCLAW_TIMEOUT_SECS: ${ZEROCLAW_TIMEOUT_SECS:-300}
+      BRIDGE_API_KEY: ${BRIDGE_API_KEY:-}
+      BRIDGE_HOST: 127.0.0.1
+      BRIDGE_PORT: 8000
+      BRIDGE_LOG_LEVEL: ${BRIDGE_LOG_LEVEL:-INFO}
