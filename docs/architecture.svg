@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" viewBox="0 0 1200 960" role="img" aria-labelledby="title desc">
+  <title id="title">Typical zeroclaw-bridge deployment on one VM</title>
+  <desc id="desc">Open WebUI, zeroclaw-bridge and ZeroClaw run on one VM, all bound to loopback. Browser talks to Open WebUI on 8080, Open WebUI talks OpenAI API to the bridge on 8000, the bridge talks A2A or webhook to ZeroClaw on 42617, and ZeroClaw calls the model provider over outbound HTTPS.</desc>
+
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .title { font: 700 27px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #475569; }
+      .box-title { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
+      .box-tag { font: 500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #475569; }
+      .body { font: 400 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #334155; }
+      .small { font: 500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #475569; }
+      .label { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .note-title { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
+    </style>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="1200" height="960" fill="#f8fafc"/>
+
+  <!-- heading -->
+  <text x="60" y="52" class="title">Typical setup: Open WebUI + zeroclaw-bridge + ZeroClaw on one VM</text>
+  <text x="60" y="82" class="subtitle">All services bind to 127.0.0.1. The browser talks to Open WebUI; only ZeroClaw makes outbound model calls.</text>
+
+  <!-- browser -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="118" width="420" height="72" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  </g>
+  <circle cx="98" cy="145" r="11" fill="#c7d2fe" stroke="#4f46e5" stroke-width="2"/>
+  <path d="M 82 171 Q 98 156 114 171" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+  <text x="126" y="146" class="box-title" style="font-size:18px">You — browser or OpenAI client</text>
+  <text x="126" y="171" class="mono" style="font-size:13px; fill:#3730a3">http://127.0.0.1:8080</text>
+  <text x="310" y="171" class="small" style="font-size:12px; fill:#6366f1">(or SSH tunnel)</text>
+
+  <!-- arrow browser -> Open WebUI -->
+  <line x1="225" y1="190" x2="225" y2="312" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="240" y="244" class="label" style="fill:#1d4ed8">HTTP · chat UI</text>
+
+  <!-- VM boundary -->
+  <rect x="40" y="255" width="1120" height="570" rx="24" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 7"/>
+  <rect x="820" y="238" width="310" height="32" rx="16" fill="#0f172a"/>
+  <text x="838" y="259" class="small" style="fill:#ffffff; font-size:13px">One VM / Docker host · loopback only</text>
+
+  <!-- Open WebUI -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="315" width="290" height="260" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  </g>
+  <rect x="70" y="315" width="290" height="12" rx="6" fill="#2563eb"/>
+  <text x="94" y="360" class="box-title">Open WebUI</text>
+  <text x="94" y="384" class="box-tag">Docker or local · port 8080</text>
+  <line x1="94" y1="400" x2="336" y2="400" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="94" y="430" class="body">• Browser chat interface</text>
+  <text x="94" y="458" class="body">• OpenAI API connection</text>
+  <text x="94" y="486" class="body">• Model: default</text>
+  <text x="94" y="514" class="body">• Streaming enabled</text>
+  <rect x="94" y="534" width="220" height="26" rx="13" fill="#dbeafe"/>
+  <text x="108" y="552" class="mono" style="font-size:12px; fill:#1d4ed8">HOST=127.0.0.1  PORT=8080</text>
+
+  <!-- arrow Open WebUI -> bridge -->
+  <line x1="360" y1="445" x2="468" y2="445" stroke="#059669" stroke-width="3.5" marker-end="url(#arrow-green)"/>
+  <text x="368" y="414" class="label" style="fill:#047857">OpenAI API</text>
+  <text x="368" y="432" class="mono" style="font-size:10.5px; fill:#047857">127.0.0.1:8000</text>
+  <text x="368" y="470" class="mono" style="font-size:11px; fill:#047857">/v1/models</text>
+  <text x="368" y="487" class="small" style="font-size:11px">dummy key locally</text>
+
+  <!-- bridge -->
+  <g filter="url(#shadow)">
+    <rect x="470" y="315" width="310" height="260" rx="18" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+  </g>
+  <rect x="470" y="315" width="310" height="12" rx="6" fill="#059669"/>
+  <text x="494" y="360" class="box-title">zeroclaw-bridge</text>
+  <text x="494" y="384" class="box-tag">FastAPI · uv or 67 MB container · port 8000</text>
+  <line x1="494" y1="400" x2="756" y2="400" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="494" y="430" class="body">• GET /v1/models</text>
+  <text x="494" y="458" class="body">• POST /v1/chat/completions</text>
+  <text x="494" y="486" class="body">• JSON + SSE streaming</text>
+  <text x="494" y="514" class="body">• Stable X-Session-Id context</text>
+  <rect x="494" y="534" width="260" height="26" rx="13" fill="#d1fae5"/>
+  <text x="508" y="552" class="mono" style="font-size:12px; fill:#047857">BRIDGE_HOST=127.0.0.1 :8000</text>
+
+  <!-- arrow bridge -> ZeroClaw -->
+  <line x1="780" y1="445" x2="878" y2="445" stroke="#ea580c" stroke-width="3.5" marker-end="url(#arrow-orange)"/>
+  <text x="790" y="414" class="label" style="fill:#c2410c">A2A probe</text>
+  <text x="790" y="431" class="label" style="fill:#c2410c">→ /webhook</text>
+  <text x="790" y="470" class="mono" style="font-size:10.5px; fill:#c2410c">X-Session-Id</text>
+  <text x="790" y="487" class="small" style="font-size:11px">session context</text>
+
+  <!-- ZeroClaw -->
+  <g filter="url(#shadow)">
+    <rect x="880" y="315" width="250" height="260" rx="18" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+  </g>
+  <rect x="880" y="315" width="250" height="12" rx="6" fill="#ea580c"/>
+  <text x="902" y="360" class="box-title">ZeroClaw gateway</text>
+  <text x="902" y="384" class="box-tag">v0.9.0 · port 42617</text>
+  <line x1="902" y1="400" x2="1108" y2="400" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="902" y="430" class="body">• Agent alias: default</text>
+  <text x="902" y="458" class="body">• Session persistence</text>
+  <text x="902" y="486" class="body">• Tools enabled</text>
+  <text x="902" y="514" class="body">• /a2a/default</text>
+  <text x="902" y="542" class="body">• /webhook?agent=default</text>
+  <rect x="902" y="558" width="206" height="24" rx="12" fill="#ffedd5"/>
+  <text x="914" y="575" class="mono" style="font-size:11px; fill:#c2410c">gateway 127.0.0.1:42617</text>
+
+  <!-- arrow ZeroClaw -> provider -->
+  <line x1="1005" y1="575" x2="1005" y2="838" stroke="#7c3aed" stroke-width="3.5" marker-end="url(#arrow-purple)"/>
+  <text x="1020" y="690" class="label" style="fill:#6d28d9">HTTPS outbound</text>
+  <text x="1020" y="711" class="small" style="font-size:12px; fill:#6d28d9">provider key from env</text>
+  <text x="1020" y="728" class="small" style="font-size:12px; fill:#6d28d9">not stored in config</text>
+
+  <!-- description strip inside VM -->
+  <rect x="70" y="610" width="860" height="195" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="94" y="642" class="note-title" style="font-size:16px">What happens on a chat turn</text>
+
+  <circle cx="104" cy="676" r="12" fill="#2563eb"/>
+  <text x="104" y="681" style="font:700 13px sans-serif; fill:#ffffff; text-anchor:middle">1</text>
+  <text x="128" y="681" class="body" style="font-size:14px">Open WebUI sends the OpenAI chat request to <tspan class="mono" style="font-size:13px; fill:#0f172a">http://127.0.0.1:8000/v1</tspan>.</text>
+
+  <circle cx="104" cy="712" r="12" fill="#059669"/>
+  <text x="104" y="717" style="font:700 13px sans-serif; fill:#ffffff; text-anchor:middle">2</text>
+  <text x="128" y="717" class="body" style="font-size:14px">Bridge sets a stable session key, probes A2A, then calls <tspan class="mono" style="font-size:13px; fill:#0f172a">/webhook</tspan> for agent <tspan class="mono" style="font-size:13px; fill:#0f172a">default</tspan>.</text>
+
+  <circle cx="104" cy="748" r="12" fill="#ea580c"/>
+  <text x="104" y="753" style="font:700 13px sans-serif; fill:#ffffff; text-anchor:middle">3</text>
+  <text x="128" y="753" class="body" style="font-size:14px">ZeroClaw runs the turn with tools and session history; the bridge streams SSE chunks back to Open WebUI.</text>
+
+  <rect x="94" y="770" width="812" height="26" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="108" y="788" class="small" style="fill:#92400e; font-size:12.5px">Keep every listener on loopback. Set BRIDGE_API_KEY and enable ZeroClaw pairing before any non-loopback access.</text>
+
+  <!-- provider box outside VM -->
+  <g filter="url(#shadow)">
+    <rect x="690" y="842" width="470" height="84" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+  </g>
+  <text x="716" y="875" class="box-title" style="font-size:19px; fill:#4c1d95">Model provider</text>
+  <text x="716" y="899" class="body" style="fill:#5b21b6">OpenCode Go · OpenRouter · other ZeroClaw provider</text>
+  <text x="716" y="919" class="small" style="font-size:12px; fill:#6d28d9">Outbound HTTPS only · API key supplied by environment</text>
+</svg>

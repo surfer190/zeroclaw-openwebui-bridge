@@ -1,5 +1,8 @@
 # zeroclaw-bridge
 
+[![CI](https://github.com/surfer190/zeroclaw-openwebui-bridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/surfer190/zeroclaw-openwebui-bridge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A small FastAPI bridge that lets **Open WebUI** (or any OpenAI-compatible
 client) talk to a local **ZeroClaw** agent through:
 
@@ -13,6 +16,15 @@ OpenAI-compatible surface Open WebUI needs and keeps multi-turn sessions
 stable by sending ZeroClaw's `/webhook` endpoint a deterministic
 `X-Session-Id`.
 
+## Typical deployment
+
+Most users run all three services on one VM or Docker host: Open WebUI, this
+bridge, and ZeroClaw. The browser talks to Open WebUI on loopback; Open WebUI
+calls the bridge's OpenAI API; the bridge calls ZeroClaw; and only ZeroClaw
+makes outbound HTTPS calls to the model provider.
+
+![Typical setup: Open WebUI, zeroclaw-bridge and ZeroClaw on one VM, all loopback-bound](docs/architecture.svg)
+
 ## Simple use case: Open WebUI for a running ZeroClaw agent
 
 If ZeroClaw is already running locally at `http://127.0.0.1:42617` with an
@@ -20,6 +32,10 @@ agent alias (the default alias is `default`) and you just want an Open WebUI
 chat window for it:
 
 ```bash
+# 0. Clone the repo
+git clone https://github.com/surfer190/zeroclaw-openwebui-bridge.git
+cd zeroclaw-openwebui-bridge
+
 # 1. From the repository root, start the bridge (listens on 127.0.0.1:8000)
 cd zeroclaw-bridge
 uv sync --frozen
@@ -143,10 +159,22 @@ uv run --frozen python app.py
 The image is a multi-stage Alpine build (about 67 MB) using `uv` to install the
 locked runtime environment into a final image without build tools.
 
+Release tags (`v*`) publish a multi-architecture image
+(`linux/amd64`, `linux/arm64`) to GHCR after the test suite passes:
+
 ```bash
 cp .env.example .env
 # edit .env as needed
 
+docker run -d --name zeroclaw-bridge --network host \
+  --env-file .env \
+  -e BRIDGE_HOST=127.0.0.1 \
+  ghcr.io/surfer190/zeroclaw-openwebui-bridge:v1.0.0
+```
+
+Use `:latest` to track the newest release. To build locally instead:
+
+```bash
 docker build -t zeroclaw-bridge:local ./zeroclaw-bridge
 
 docker run -d --name zeroclaw-bridge --network host \
@@ -171,6 +199,21 @@ cp .env.example .env
 cp docker-compose.example.yml docker-compose.yml
 docker compose up -d --build
 ```
+
+## Releasing
+
+Publishing is driven by git tags. From the repository root:
+
+```bash
+make versions                   # show the latest release tag
+make release VERSION=v1.0.0     # run tests, create an annotated tag, push it
+```
+
+`make release` refuses to tag a dirty working tree or an existing tag, runs
+the bridge tests locally, then pushes the tag. The `Release` GitHub Actions
+workflow runs the tests again and, only if they pass, builds and pushes
+`ghcr.io/surfer190/zeroclaw-openwebui-bridge` for `linux/amd64` and
+`linux/arm64` with the version tag and `latest`.
 
 ## Connect Open WebUI
 

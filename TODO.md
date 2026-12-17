@@ -43,7 +43,7 @@ pull requests once the repository is public.
 
 ## Operations and packaging
 
-- [ ] Build and publish multi-architecture images (`linux/amd64`,
+- [x] Build and publish multi-architecture images (`linux/amd64`,
   `linux/arm64`) to GHCR on tagged releases.
 - [ ] Add a Docker `HEALTHCHECK` and a sample non-host-network Compose profile.
 - [ ] Add tests for timeout handling, upstream auth failures, and bridge SSE
